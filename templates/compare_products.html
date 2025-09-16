@@ -1,0 +1,74 @@
+{% extends "base.html" %} {% block title %}Product Comparison{% endblock %} {%
+block content %}
+<h1 class="page-title">Product Comparison</h1>
+
+{% if products %}
+<div class="comparison-table-container">
+  <table class="comparison-table">
+    <thead>
+      <tr>
+        {# Empty corner for features column #}
+        <th></th>
+        {% for product in products %}
+        <th>
+          {# Product Image #}
+          <div class="compare-product-image-container">
+            <img
+              src="{{ url_for('static', filename=product.image_url) }}"
+              alt="{{ product.product_name }}"
+              onerror="this.onerror=null;this.src='{{ url_for('static', filename='images/placeholder.jpg') }}';"
+              {#
+              Fallback
+              image
+              #}
+              class="compare-product-image"
+            />
+          </div>
+          {# Product Name #}
+          <a
+            href="{{ url_for('view_product_details', product_id=product.product_id) }}"
+            class="product-name-link"
+          >
+            {{ product.product_name }}
+          </a>
+        </th>
+        {% endfor %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for feature in features %}
+      <tr>
+        <td><strong>{{ feature.label }}</strong></td>
+        {% for product in products %}
+        <td>
+          {% set value = product[feature.key] %} {% if value is defined and
+          value is not none and value != '' %} {# Added check for empty string
+          #} {% if feature.format %} {{ feature.format.format(value)|safe }} {#
+          Use |safe filter for HTML content #} {% else %} {{ value }} {% endif
+          %} {% else %}
+          <span class="not-available">N/A</span> {# Visually distinct N/A #} {%
+          endif %}
+        </td>
+        {% endfor %}
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="comparison-actions">
+  <a href="{{ url_for('homepage') }}" class="btn btn-secondary">
+    <i class="fas fa-arrow-left"></i> Back to Products
+  </a>
+</div>
+
+{% else %}
+<p class="no-products-message">
+  No products selected for comparison or no details found.
+</p>
+<p>
+  <a href="{{ url_for('homepage') }}" class="btn btn-primary"
+    >Go back to Homepage</a
+  >
+</p>
+{% endif %} {% endblock %}

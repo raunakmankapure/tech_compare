@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+
+{% block title %}{{ category_name }} Products{% endblock %}
+
+{% block content %}
+<h1 class="page-title">{{ category_name }}</h1>
+
+{# Optional: Sub-category filter section #}
+{% if sub_categories %}
+<div class="sub-category-filter">
+    <h3>Filter by Sub-Category</h3>
+    <ul class="sub-category-list">
+        {# The "All" link now correctly passes the 'category_id' which is available in the template context #}
+        <li><a href="{{ url_for('view_category_products', category_id=category_id) }}" class="sub-category-link {% if not request.args.get('sub_category_id') %}active{% endif %}">All</a></li>
+        {% for sub_cat in sub_categories %}
+        <li><a href="{{ url_for('view_category_products', category_id=category_id, sub_category_id=sub_cat.sub_category_id) }}" class="sub-category-link {% if request.args.get('sub_category_id') == sub_cat.sub_category_id|string %}active{% endif %}">{{ sub_cat.sub_category_name }}</a></li>
+        {% endfor %}
+    </ul>
+</div>
+{% endif %}
+
+<form action="{{ url_for('compare_products') }}" method="POST">
+    <div class="compare-action-bar">
+        <button type="submit" class="btn btn-primary" id="compareBtn" disabled>
+            <i class="fas fa-balance-scale"></i> Compare Selected (<span id="selectedCount">0</span>)
+        </button>
+        <p class="select-hint">Select 2-4 products to compare</p>
+    </div>
+
+    <div class="product-grid">
+        {% for product in products %}
+        <div class="product-card product-compare-card">
+            {# MOVED: Checkbox is now placed directly inside product-card, outside the <a> tag #}
+            <input type="checkbox" name="product_ids" value="{{ product.product_id }}" class="compare-checkbox">
+            
+            <a href="{{ url_for('view_product_details', product_id=product.product_id) }}" class="product-card-link">
+                <div class="product-image-container">
+                    <img
+                        src="{{ url_for('static', filename=product.image_url) }}"
+                        alt="{{ product.product_name }}"
+                        onerror="this.onerror=null;this.src='https://placehold.co/300x200/cccccc/333333?text=No+Image';"
+                        class="product-image"
+                    />
+                </div>
+                <h3>{{ product.product_name }}</h3>
+                <p class="product-category">
+                    {{ product.category_name }}
+                    {% if product.sub_category_name %} - {{ product.sub_category_name }} {% endif %}
+                </p>
+                <p class="product-price">₹{{ "%.2f"|format(product.price) }}</p>
+                <div class="product-card-overlay">
+                    <i class="fas fa-eye"></i> View Details
+                </div>
+            </a>
+        </div>
+        {% else %}
+        <p class="no-products-message">No products found in this category.</p>
+        {% endfor %}
+    </div>
+</form>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Select all comparison checkboxes
+        const checkboxes = document.querySelectorAll('.compare-checkbox');
+        // Get the compare button and the span for displaying selected count
+        const compareBtn = document.getElementById('compareBtn');
+        const selectedCountSpan = document.getElementById('selectedCount');
+
+        // Define min/max products for comparison
+        const maxSelections = 4;
+        const minSelections = 2;
+
+        /**
+         * Updates the state of the "Compare Selected" button
+         * based on the number of checked checkboxes.
+         */
+        function updateCompareButton() {
+            let checkedCount = 0;
+            checkboxes.forEach(checkbox => {
+                if (checkbox.checked) {
+                    checkedCount++;
+                }
+            });
+            selectedCountSpan.textContent = checkedCount; // Update the count display
+
+            // Enable or disable the button based on min/max selections
+            if (checkedCount >= minSelections && checkedCount <= maxSelections) {
+                compareBtn.disabled = false;
+                compareBtn.classList.add('btn-enabled'); // Add class for enabled styling
+            } else {
+                compareBtn.disabled = true;
+                compareBtn.classList.remove('btn-enabled'); // Remove class if disabled
+            }
+
+            // Disable other unchecked checkboxes if max selections limit is reached
+            checkboxes.forEach(checkbox => {
+                if (!checkbox.checked && checkedCount >= maxSelections) {
+                    checkbox.disabled = true;
+                } else {
+                    // Re-enable if it's not checked and maxSelections isn't reached
+                    checkbox.disabled = false;
+                }
+            });
+        }
+
+        // Attach event listener to each checkbox to call update function on change
+        checkboxes.forEach(checkbox => {
+            checkbox.addEventListener('change', updateCompareButton);
+        });
+
+        // Initial update when the page first loads to set the correct button state
+        updateCompareButton();
+
+        // Optional: Add a submit event listener to the form for extra client-side validation.
+        // This acts as a fallback, as the button itself is disabled.
+        compareBtn.closest('form').addEventListener('submit', function(event) {
+            let checkedCount = 0;
+            checkboxes.forEach(checkbox => {
+                if (checkbox.checked) {
+                    checkedCount++;
+                }
+            });
+            if (checkedCount < minSelections || checkedCount > maxSelections) {
+                event.preventDefault(); // Prevent form submission
+                alert(`Please select between ${minSelections} and ${maxSelections} products to compare.`);
+            }
+        });
+    });
+</script>
+
+{% endblock %}

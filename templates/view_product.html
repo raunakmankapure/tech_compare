@@ -1,0 +1,59 @@
+{% extends "base.html" %} {% block title %}{{ product.product_name }} Details{%
+endblock %} {% block content %}
+<div class="product-detail-container">
+  <div class="product-detail-header">
+    <h1 class="page-title">{{ product.product_name }}</h1>
+    <p class="product-category">
+      {{ product.category_name }} {% if product.sub_category_name %} - {{
+      product.sub_category_name }} {% endif %}
+    </p>
+  </div>
+
+  <div class="product-detail-content">
+    <div class="product-detail-image">
+      <img
+        src="{{ url_for('static', filename=product.image_url) }}"
+        alt="{{ product.product_name }}"
+        onerror="this.onerror=null;this.src='{{ url_for('static', filename='images/placeholder.jpg') }}';"
+      />
+    </div>
+    <div class="product-detail-info">
+      <p class="product-price">Price: ₹{{ "%.2f"|format(product.price) }}</p>
+      <p><strong>Description:</strong> {{ product.description }}</p>
+      {% if product.display_size %}
+      <p><strong>Display Size:</strong> {{ product.display_size }}</p>
+      {% endif %} {% if product.processor %}
+      <p><strong>Processor:</strong> {{ product.processor }}</p>
+      {% endif %} {% if product.ram %}
+      <p><strong>RAM:</strong> {{ product.ram }}</p>
+      {% endif %} {% if product.storage %}
+      <p><strong>Storage:</strong> {{ product.storage }}</p>
+      {% endif %} {% if product.camera_specs %}
+      <p><strong>Camera Specs:</strong> {{ product.camera_specs }}</p>
+      {% endif %} {% if product.battery_life %}
+      <p><strong>Battery Life:</strong> {{ product.battery_life }}</p>
+      {% endif %} {% if product.operating_system %}
+      <p><strong>Operating System:</strong> {{ product.operating_system }}</p>
+      {% endif %} {% if product.weight %}
+      <p><strong>Weight:</strong> {{ product.weight }}</p>
+      {% endif %} {% if product.buy_link %}
+      <div class="buy-link-section">
+        <a
+          href="{{ product.buy_link }}"
+          target="_blank"
+          class="btn btn-primary buy-now-btn"
+        >
+          <i class="fas fa-shopping-cart"></i> Buy Now
+        </a>
+      </div>
+      {% endif %}
+
+      <div class="product-detail-actions">
+        <a href="{{ url_for('homepage') }}" class="btn btn-secondary">
+          <i class="fas fa-arrow-left"></i> Back to Homepage
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TechCompare - {% block title %}{% endblock %}</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='style.css') }}"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css"
+    />
+  </head>
+  <body>
+    <header class="navbar">
+      <div class="container">
+        <a href="{{ url_for('homepage') }}" class="logo">TechCompare</a>
+        <nav>
+          <ul>
+            <li><a href="{{ url_for('homepage') }}">Home</a></li>
+            {% for cat in main_categories %}
+            <li>
+              <a
+                href="{{ url_for('view_category_products', category_id=cat.category_id) }}"
+                >{{ cat.category_name }}</a
+              >
+            </li>
+            {% endfor %} {% if session.username %}
+            <li class="user-info">Hello, {{ session.username }}!</li>
+            <li>
+              <a href="{{ url_for('logout') }}" class="btn btn-logout"
+                >Logout</a
+              >
+            </li>
+            {% else %}
+            <li>
+              <a href="{{ url_for('login') }}" class="btn btn-login">Login</a>
+            </li>
+            <li>
+              <a href="{{ url_for('signup') }}" class="btn btn-signup"
+                >Sign Up</a
+              >
+            </li>
+            {% endif %}
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container content">{% block content %}{% endblock %}</main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>Thank you for visiting the TechCompare❤️</p>
+        <p>@raunak_mankapure</p>
+      </div>
+    </footer>
+  </body>
+</html>

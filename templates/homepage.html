@@ -1,0 +1,65 @@
+{% extends "base.html" %} {% block title %}Home{% endblock %} {% block content
+%}
+<section class="hero-section">
+  <h1>Discover, Compare, Decide.</h1>
+  <p>Your ultimate guide to phones, laptops, headphones, and more.</p>
+</section>
+
+<section class="featured-products">
+  <h2>Featured Products</h2>
+  <div class="product-grid">
+    {% for product in featured_products %}
+    <a
+      href="{{ url_for('view_product_details', product_id=product.product_id) }}"
+      class="product-card"
+    >
+      <div class="product-image-container">
+        <img
+          src="{{ url_for('static', filename=product.image_url) }}"
+          alt="{{ product.product_name }}"
+          onerror="this.onerror=null;this.src='https://placehold.co/300x200/cccccc/333333?text=No+Image';"
+          class="product-image"
+        />
+      </div>
+      <h3>{{ product.product_name }}</h3>
+      <p class="product-category">
+        {{ product.category_name }} - {{ product.sub_category_name }}
+      </p>
+      <p class="product-price">₹{{ "%.2f"|format(product.price) }}</p>
+      <div class="product-card-overlay">
+        <i class="fas fa-eye"></i> View Details
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="browse-categories">
+  <h2>Browse By Category</h2>
+  <div class="category-grid">
+    {% for cat in main_categories %}
+    <a
+      href="{{ url_for('view_category_products', category_id=cat.category_id) }}"
+      class="category-card"
+    >
+      {# Corrected Font Awesome icon usage based on common categories #} {% if
+      cat.category_name == 'Phones' %}
+      <i class="fas fa-mobile-alt"></i>
+      {% elif cat.category_name == 'Laptops' %}
+      <i class="fas fa-laptop"></i>
+      {% elif cat.category_name == 'Headphones' %}
+      <i class="fas fa-headphones-alt"></i>
+      {% elif cat.category_name == 'Earbuds' %}
+      <i class="fas fa-earbuds"></i> {# Note: earbuds might need a specific Font
+      Awesome Pro or a custom SVG #} {% elif cat.category_name == 'TVs' %}
+      <i class="fas fa-tv"></i>
+      {% else %}
+      <i class="fas fa-cubes"></i> {# Default icon for other categories #} {%
+      endif %}
+      <h3>{{ cat.category_name }}</h3>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+
+{% endblock %}
